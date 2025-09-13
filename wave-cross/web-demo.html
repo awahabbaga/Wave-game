@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Wave Game - Web Version</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 20px;
+            background: #000;
+            color: white;
+            font-family: 'Courier New', monospace;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        #gameContainer {
+            position: relative;
+            border: 2px solid #444;
+            margin: 20px 0;
+        }
+        
+        canvas {
+            background: #000;
+            display: block;
+        }
+        
+        #hud {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            font-size: 14px;
+            color: white;
+            pointer-events: none;
+            text-shadow: 1px 1px 1px rgba(0,0,0,0.8);
+        }
+        
+        .health-bar {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            width: 200px;
+            height: 20px;
+            border: 2px solid white;
+            background: #333;
+        }
+        
+        .health-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #ff0000, #ffff00, #00ff00);
+            transition: width 0.3s ease;
+        }
+        
+        #pauseOverlay, #gameOverOverlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            color: white;
+            font-size: 24px;
+        }
+        
+        .controls {
+            position: absolute;
+            bottom: -30px;
+            left: 0;
+            font-size: 12px;
+            color: #aaa;
+            width: 100%;
+            text-align: center;
+        }
+        
+        .mobile-controls {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            right: 20px;
+            display: none;
+            justify-content: space-between;
+            align-items: flex-end;
+            pointer-events: none;
+        }
+        
+        .joystick {
+            width: 120px;
+            height: 120px;
+            border: 3px solid #444;
+            border-radius: 50%;
+            position: relative;
+            background: rgba(0, 0, 0, 0.3);
+            pointer-events: all;
+            touch-action: none;
+        }
+        
+        .joystick-thumb {
+            width: 40px;
+            height: 40px;
+            border: 2px solid #fff;
+            border-radius: 50%;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(255, 255, 255, 0.8);
+            transition: all 0.1s ease;
+        }
+        
+        .control-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            pointer-events: all;
+        }
+        
+        .control-btn {
+            width: 60px;
+            height: 60px;
+            border: 3px solid #444;
+            border-radius: 50%;
+            background: rgba(0, 0, 0, 0.3);
+            color: white;
+            font-size: 20px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            touch-action: manipulation;
+            user-select: none;
+            cursor: pointer;
+        }
+        
+        .control-btn:active {
+            background: rgba(255, 255, 255, 0.2);
+            transform: scale(0.95);
+        }
+        
+        .touch-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: all;
+            touch-action: none;
+        }
+        
+        @media (max-width: 768px) {
+            body {
+                padding: 10px;
+            }
+            
+            .mobile-controls {
+                display: flex;
+            }
+            
+            .controls {
+                bottom: 180px;
+                font-size: 10px;
+            }
+            
+            #gameContainer {
+                border: 1px solid #444;
+            }
+            
+            canvas {
+                max-width: 100%;
+                height: auto;
+            }
+            
+            .instructions {
+                font-size: 12px;
+                margin: 10px 0;
+            }
+            
+            h1 {
+                font-size: 24px;
+                margin: 10px 0;
+            }
+        }
+        
+        /* Prevent zoom on mobile */
+        input, select, textarea {
+            font-size: 16px;
+        }
+        
+        /* Hide scrollbars on mobile */
+        body {
+            overflow-x: hidden;
+        }        .instructions {
+            max-width: 600px;
+            text-align: center;
+            color: #ccc;
+            line-height: 1.5;
+        }
+    </style>
+</head>
+<body>
+    <h1>Wave Game - Web Version</h1>
+    
+    <div class="instructions">
+        A cross-platform port of the original Java Wave game. Use WASD or arrow keys to move, avoid red enemies, 
+        collect green power-ups to heal, and try to survive as long as possible!
+    </div>
+    
+    <div id="gameContainer">
+        <canvas id="gameCanvas" width="640" height="480"></canvas>
+        <div class="touch-overlay" id="touchOverlay"></div>
+        
+        <div id="hud">
+            <div>Score: <span id="score">0</span></div>
+            <div>Level: <span id="level">1</span></div>
+            <div>High Score: <span id="highScore">0</span></div>
+        </div>
+        
+        <div class="health-bar">
+            <div class="health-fill" id="healthFill" style="width: 100%;"></div>
+        </div>
+        
+        <div id="pauseOverlay">
+            <div>GAME PAUSED</div>
+            <div style="font-size: 16px; margin-top: 20px;">Press P to Resume</div>
+        </div>
+        
+        <div id="gameOverOverlay">
+            <div style="color: red;">GAME OVER</div>
+            <div style="font-size: 16px; margin-top: 10px;">Final Score: <span id="finalScore">0</span></div>
+            <div style="font-size: 16px; margin-top: 5px;">High Score: <span id="finalHighScore">0</span></div>
+            <div style="font-size: 16px; margin-top: 20px;">Press R to Restart</div>
+        </div>
+        
+        <!-- Mobile Controls -->
+        <div class="mobile-controls">
+            <div class="joystick" id="joystick">
+                <div class="joystick-thumb" id="joystickThumb"></div>
+            </div>
+            
+            <div class="control-buttons">
+                <div class="control-btn" id="pauseBtn">⏸</div>
+                <div class="control-btn" id="restartBtn">🔄</div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="controls">
+        <strong>Controls:</strong> 
+        <span class="desktop-controls">WASD/Arrow Keys - Move | P - Pause | R - Restart</span>
+        <span class="mobile-controls-text" style="display: none;">Virtual Joystick - Move | Touch Buttons - Pause/Restart</span>
+    </div>
+    
+    <div class="instructions">
+        <h3>About the Project</h3>
+        <p>This web version demonstrates how the original Java Wave game can be ported to run in browsers. 
+        The libGDX version (in the wave-cross folder) provides a more complete cross-platform solution 
+        that can target Desktop, Android, iOS, and Web platforms from a single codebase.</p>
+    </div>
+    
+    <script src="web-game.js"></script>
+</body>
+</html>

@@ -4,5 +4,8 @@ public enum ID {
     Player(),
     BasicEnemy(),
     FastEnemy(),
-    Trail();
+    SmartEnemy(),
+    Trail(),
+    HealthPowerUp(),
+    SpeedPowerUp();
 }

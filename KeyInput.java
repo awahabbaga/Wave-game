@@ -4,9 +4,19 @@ import java.awt.event.KeyEvent;
 public class KeyInput extends KeyAdapter {
 
     private Handler handler;
+    private HUD hud;
+    private Game game;
 
     public KeyInput(Handler handler) {
         this.handler = handler;
+    }
+    
+    public void setHUD(HUD hud) {
+        this.hud = hud;
+    }
+    
+    public void setGame(Game game) {
+        this.game = game;
     }
 
     public void keyPressed(KeyEvent e) {
@@ -42,6 +52,20 @@ public class KeyInput extends KeyAdapter {
 
         if (key == KeyEvent.VK_ESCAPE)
             System.exit(1);
+            
+        // Restart functionality
+        if (key == KeyEvent.VK_R && hud != null && hud.isGameOver()) {
+            if (game != null) {
+                game.restart();
+            }
+        }
+        
+        // Pause functionality
+        if (key == KeyEvent.VK_P && hud != null && !hud.isGameOver()) {
+            if (game != null) {
+                game.togglePause();
+            }
+        }
     }
 
     public void keyReleased(KeyEvent e) {

@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wave Game - Test</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 20px;
+            background: #000;
+            color: white;
+            font-family: 'Courier New', monospace;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        canvas {
+            border: 2px solid #444;
+            background: #000;
+            display: block;
+        }
+        
+        #debug {
+            margin: 10px 0;
+            color: #0f0;
+        }
+    </style>
+</head>
+<body>
+    <h1>Wave Game - Test Version</h1>
+    <div id="debug">Loading...</div>
+    <canvas id="gameCanvas" width="640" height="480"></canvas>
+    
+    <script>
+        // Simple test to see if JavaScript is working
+        document.getElementById('debug').textContent = 'JavaScript is working!';
+        
+        // Get canvas and context
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        
+        // Simple game variables
+        let player = { x: 320, y: 240, size: 32, speed: 5 };
+        let enemies = [{ x: 100, y: 100, size: 16 }];
+        let score = 0;
+        let gameRunning = true;
+        let keys = {};
+        
+        // Input handling
+        document.addEventListener('keydown', (e) => {
+            keys[e.code] = true;
+            document.getElementById('debug').textContent = `Key pressed: ${e.code}`;
+        });
+        
+        document.addEventListener('keyup', (e) => {
+            keys[e.code] = false;
+        });
+        
+        // Game loop
+        function gameLoop() {
+            // Clear canvas
+            ctx.fillStyle = '#000';
+            ctx.fillRect(0, 0, 640, 480);
+            
+            // Handle input
+            if (keys['KeyW'] || keys['ArrowUp']) player.y -= player.speed;
+            if (keys['KeyS'] || keys['ArrowDown']) player.y += player.speed;
+            if (keys['KeyA'] || keys['ArrowLeft']) player.x -= player.speed;
+            if (keys['KeyD'] || keys['ArrowRight']) player.x += player.speed;
+            
+            // Keep player on screen
+            player.x = Math.max(0, Math.min(640 - player.size, player.x));
+            player.y = Math.max(0, Math.min(480 - player.size, player.y));
+            
+            // Draw player
+            ctx.fillStyle = '#fff';
+            ctx.fillRect(player.x, player.y, player.size, player.size);
+            
+            // Draw enemies
+            ctx.fillStyle = '#f00';
+            enemies.forEach(enemy => {
+                ctx.fillRect(enemy.x, enemy.y, enemy.size, enemy.size);
+                
+                // Move enemy towards player
+                const dx = player.x - enemy.x;
+                const dy = player.y - enemy.y;
+                const distance = Math.sqrt(dx * dx + dy * dy);
+                if (distance > 0) {
+                    enemy.x += (dx / distance) * 2;
+                    enemy.y += (dy / distance) * 2;
+                }
+            });
+            
+            // Draw score
+            ctx.fillStyle = '#fff';
+            ctx.font = '16px Courier New';
+            ctx.fillText(`Score: ${Math.floor(score)}`, 10, 30);
+            ctx.fillText('Use WASD or Arrow Keys to move', 10, 50);
+            
+            score += 0.5;
+            
+            if (gameRunning) {
+                requestAnimationFrame(gameLoop);
+            }
+        }
+        
+        // Start game
+        document.getElementById('debug').textContent = 'Game starting...';
+        gameLoop();
+        
+        console.log('Game initialized successfully');
+    </script>
+</body>
+</html>

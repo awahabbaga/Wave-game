@@ -1,0 +1,32 @@
+apply plugin: "java-library"
+apply plugin: "gwt"
+apply plugin: "war"
+apply plugin: "org.gretty"
+
+gwt {
+    gwtVersion='2.8.2'
+    maxHeapSize="1G"
+    minHeapSize="1G"
+    
+    src = files(file("src/"))
+    
+    compile {
+        strict = true
+        module "com.wavegame.GdxDefinition"
+        devModules "com.wavegame.GdxDefinitionSuperdev"
+        project.webAppDirName = 'webapp'
+        
+        compiler {
+            enableClosureCompiler = true
+            disableClassMetadata = true
+            disableCastChecking = true
+        }
+    }
+}
+
+dependencies {
+    implementation project(":core")
+    api "com.badlogicgames.gdx:gdx-backend-gwt:$gdxVersion"
+    api "com.badlogicgames.gdx:gdx:$gdxVersion:sources"
+    api "com.badlogicgames.gdx:gdx-backend-gwt:$gdxVersion:sources"
+}
